@@ -1,4 +1,5 @@
 """tier 判据与 harness 打分器的测试。"""
+
 import json
 import os
 import tempfile
@@ -52,11 +53,17 @@ class TierTest(unittest.TestCase):
         self.assertEqual(tier.assess("(MIT OR Apache-2.0) AND MPL-2.0")["tier"], "B")
 
     def test_with_exception_does_not_upgrade(self):
-        self.assertEqual(tier.assess("GPL-3.0 WITH Classpath-exception-2.0")["tier"], "C")
-        self.assertIn("exception", tier.assess("GPL-3.0 WITH Classpath-exception-2.0")["reason"])
+        self.assertEqual(
+            tier.assess("GPL-3.0 WITH Classpath-exception-2.0")["tier"], "C"
+        )
+        self.assertIn(
+            "exception", tier.assess("GPL-3.0 WITH Classpath-exception-2.0")["reason"]
+        )
 
     def test_apache_adds_notice_obligation(self):
-        self.assertTrue(any("NOTICE" in o for o in tier.assess("Apache-2.0")["obligations"]))
+        self.assertTrue(
+            any("NOTICE" in o for o in tier.assess("Apache-2.0")["obligations"])
+        )
 
     def test_unknown_adds_confirm_obligation(self):
         self.assertTrue(any("确认" in o for o in tier.assess(None)["obligations"]))
@@ -76,8 +83,9 @@ class TierTest(unittest.TestCase):
 
 class PlanTest(unittest.TestCase):
     def test_worst_tier_wins(self):
-        plan = tier.plan([{"repo": "x/1", "license": "MIT"},
-                          {"repo": "x/2", "license": "GPL-3.0"}])
+        plan = tier.plan(
+            [{"repo": "x/1", "license": "MIT"}, {"repo": "x/2", "license": "GPL-3.0"}]
+        )
         self.assertEqual(plan["worst_tier"], "C")
         self.assertEqual(plan["verdict"], "review")
 
@@ -94,6 +102,7 @@ class CliTest(unittest.TestCase):
     def run_cli(self, argv):
         import contextlib
         import io
+
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             code = tier.main(argv)
@@ -120,9 +129,18 @@ class HarnessTest(unittest.TestCase):
         self.assertTrue(rep["passed"])
 
     def test_mutated_expectation_drops_score(self):
-        data = {"threshold": 0.9, "cases": [
-            {"id": "wrong", "license": "GPL-3.0", "expect_tier": "A",
-             "expect_obligations": ["NOTICE"], "weight": 3}]}
+        data = {
+            "threshold": 0.9,
+            "cases": [
+                {
+                    "id": "wrong",
+                    "license": "GPL-3.0",
+                    "expect_tier": "A",
+                    "expect_obligations": ["NOTICE"],
+                    "weight": 3,
+                }
+            ],
+        }
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "bad.json")
             with open(path, "w", encoding="utf-8") as fh:
@@ -133,9 +151,18 @@ class HarnessTest(unittest.TestCase):
         self.assertFalse(rep["passed"])
 
     def test_threshold_override_flips_verdict(self):
-        data = {"threshold": 0.9, "cases": [
-            {"id": "half", "license": "MIT", "expect_tier": "A",
-             "expect_obligations": ["NOTICE"], "weight": 1}]}
+        data = {
+            "threshold": 0.9,
+            "cases": [
+                {
+                    "id": "half",
+                    "license": "MIT",
+                    "expect_tier": "A",
+                    "expect_obligations": ["NOTICE"],
+                    "weight": 1,
+                }
+            ],
+        }
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "half.json")
             with open(path, "w", encoding="utf-8") as fh:

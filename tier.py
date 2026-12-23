@@ -4,6 +4,7 @@
 档位是**策略**不是法律意见：A 可搬代码，B 可搬但必须隔离成独立文件，C 只重写思路。
 unknown / 空 / noassertion 一律按 C，宁可多写一遍，也不留许可尾巴。
 """
+
 from __future__ import annotations
 
 import json
@@ -17,8 +18,17 @@ TIER_LABEL = {
     "C": "rewrite-only",
 }
 
-PERMISSIVE = {"mit", "apache-2.0", "bsd-2-clause", "bsd-3-clause", "isc", "0bsd",
-              "unlicense", "cc0-1.0", "wtfpl"}
+PERMISSIVE = {
+    "mit",
+    "apache-2.0",
+    "bsd-2-clause",
+    "bsd-3-clause",
+    "isc",
+    "0bsd",
+    "unlicense",
+    "cc0-1.0",
+    "wtfpl",
+}
 WEAK = {"mpl-2.0", "epl-2.0", "lgpl-2.1", "lgpl-3.0", "cpl-1.0"}
 STRONG = {"gpl-2.0", "gpl-3.0", "agpl-3.0", "sspl-1.0", "busl-1.1", "osl-3.0"}
 
@@ -45,13 +55,28 @@ ALIASES = {
     "cc0": "cc0-1.0",
 }
 
-UNKNOWN_WORDS = {"", "unknown", "none", "noassertion", "n/a", "na", "see readme",
-                 "see license", "other", "custom", "proprietary"}
+UNKNOWN_WORDS = {
+    "",
+    "unknown",
+    "none",
+    "noassertion",
+    "n/a",
+    "na",
+    "see readme",
+    "see license",
+    "other",
+    "custom",
+    "proprietary",
+}
 
 OBLIGATIONS = {
     "A": ["保留版权声明与许可全文", "列出被改动过的文件"],
     "B": ["上游文件单独存放不混写", "公开对上游文件的改动", "保留原许可与版权声明"],
-    "C": ["只重写思路，不复制代码", "在 upstream.md 写明 owner/repo 与 license", "发布前人工复核"],
+    "C": [
+        "只重写思路，不复制代码",
+        "在 upstream.md 写明 owner/repo 与 license",
+        "发布前人工复核",
+    ],
 }
 
 
@@ -99,7 +124,7 @@ def _strip_outer_parens(s: str) -> str:
 
 def _split_top(s: str, op: str):
     """按顶层（括号外）的 op 切分。op 取 'or' / 'and'。返回 None 表示没有。"""
-    marks = ((" or ", "||") if op == "or" else (" and ", "&&"))
+    marks = (" or ", "||") if op == "or" else (" and ", "&&")
     parts, depth, start, i = [], 0, 0, 0
     while i < len(s):
         ch = s[i]
@@ -192,12 +217,17 @@ def plan(items, default_tier: str = "C") -> dict:
         if TIERS[r["tier"]] > TIERS[worst]:
             worst = r["tier"]
     counts = {t: sum(1 for r in results if r["tier"] == t) for t in TIERS}
-    return {"items": results, "counts": counts, "worst_tier": worst,
-            "verdict": "ok" if counts["C"] == 0 else "review"}
+    return {
+        "items": results,
+        "counts": counts,
+        "worst_tier": worst,
+        "verdict": "ok" if counts["C"] == 0 else "review",
+    }
 
 
 def main(argv=None) -> int:
     import argparse
+
     ap = argparse.ArgumentParser(prog="tier", description="license 复用到哪一档")
     ap.add_argument("license")
     ap.add_argument("--origin", default="")
@@ -207,7 +237,9 @@ def main(argv=None) -> int:
     if args.json:
         print(json.dumps(r, ensure_ascii=False, indent=2))
     else:
-        print(f"[{r['tier']}:{r['label']}] {r['origin'] or r['license']} — {r['reason']}")
+        print(
+            f"[{r['tier']}:{r['label']}] {r['origin'] or r['license']} — {r['reason']}"
+        )
         for o in r["obligations"]:
             print(f"  · {o}")
     return 0 if r["tier"] == "A" else 1 if r["tier"] == "B" else 2

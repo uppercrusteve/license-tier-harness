@@ -4,6 +4,7 @@
 每个案例给两样分：档位对不对、该档的义务有没有列出来。
 分数 = 命中权重 / 总权重。低于阈值退出 1。
 """
+
 from __future__ import annotations
 
 import argparse
@@ -35,7 +36,9 @@ def run(path: str, threshold: float | None = None) -> dict:
             earned += w
             checks.append(("tier", True, w))
         else:
-            checks.append((f"tier want {case['expect_tier']} got {got['tier']}", False, w))
+            checks.append(
+                (f"tier want {case['expect_tier']} got {got['tier']}", False, w)
+            )
         for needle in case.get("expect_obligations", []):
             joined = " ".join(got["obligations"])
             hit = needle in joined
@@ -43,12 +46,22 @@ def run(path: str, threshold: float | None = None) -> dict:
                 earned += w
             total += w
             checks.append((f"义务「{needle}」", hit, w))
-        rows.append({"id": case.get("id") or case.get("repo"), "tier": got["tier"],
-                     "checks": [{"what": c, "ok": ok, "weight": ww} for c, ok, ww in checks]})
+        rows.append(
+            {
+                "id": case.get("id") or case.get("repo"),
+                "tier": got["tier"],
+                "checks": [{"what": c, "ok": ok, "weight": ww} for c, ok, ww in checks],
+            }
+        )
 
     score = 0.0 if total == 0 else round(earned / total, 4)
-    return {"score": score, "threshold": thr, "passed": score >= thr,
-            "cases": len(rows), "rows": rows}
+    return {
+        "score": score,
+        "threshold": thr,
+        "passed": score >= thr,
+        "cases": len(rows),
+        "rows": rows,
+    }
 
 
 def render(rep: dict) -> str:
@@ -59,8 +72,10 @@ def render(rep: dict) -> str:
         lines.append(f"[{mark}] {row['id']} → {row['tier']}")
         for c in bad:
             lines.append(f"        {c['what']} (w={c['weight']})")
-    lines.append(f"--- score={rep['score']} threshold={rep['threshold']} "
-                 f"cases={rep['cases']} {'PASS' if rep['passed'] else 'FAIL'}")
+    lines.append(
+        f"--- score={rep['score']} threshold={rep['threshold']} "
+        f"cases={rep['cases']} {'PASS' if rep['passed'] else 'FAIL'}"
+    )
     return "\n".join(lines)
 
 
